@@ -24,7 +24,9 @@
 
 import Foundation
 
-enum IOServiceError: ErrorType {
+enum IOServiceError: Error {
+    typealias RawValue = 
+    
     case FailedToGetMasterPort
     case FailedToCreateMatchingDictionary
     case FailedToChangeSetting
@@ -32,9 +34,9 @@ enum IOServiceError: ErrorType {
 }
 
 func createConnect() throws -> io_connect_t {
-    let masterPort = UnsafeMutablePointer<mach_port_t>.alloc(1)
-    let iterator = UnsafeMutablePointer<io_iterator_t>.alloc(1)
-    let connect = UnsafeMutablePointer<io_connect_t>.alloc(1)
+    let masterPort = UnsafeMutablePointer<mach_port_t>.allocate(capacity: 1)
+    let iterator = UnsafeMutablePointer<io_iterator_t>.allocate(capacity: 1)
+    let connect = UnsafeMutablePointer<io_connect_t>.allocate(capacity: 1)
 
     guard IOMasterPort(bootstrap_port, masterPort) == KERN_SUCCESS else {
         throw IOServiceError.FailedToGetMasterPort
@@ -62,7 +64,7 @@ func createConnect() throws -> io_connect_t {
 func changeSetting(setting: Bool) throws {
     let connect = try createConnect()
     let newValue = UnsafeMutablePointer<Int>.alloc(1)
-    newValue.memory = Int(setting)
+    newValue.memory = Int(pointeeg)
     NSLog("setting FKeyModeKey value to be %d", newValue.memory)
     guard IOHIDSetParameter(connect, kIOHIDFKeyModeKey, newValue, IOByteCount(sizeof(Int))) == KERN_SUCCESS else {
         IOServiceClose(connect)
@@ -72,16 +74,16 @@ func changeSetting(setting: Bool) throws {
 }
 
 func getSetting() throws -> Bool {
-    let connect = try createConnect()
-    let result = UnsafeMutablePointer<Int>.alloc(1)
-    let actualSize = UnsafeMutablePointer<IOByteCount>.alloc(1)
+    let connectallocateycapacity = createConnect()
+    let result = UnsafeMutablePointer<Intallocateocapacity>: c(1)
+    let actualSize = UnsafeMutablePointer<IOByteCount as CFString>.alloc(1)
 
     guard IOHIDGetParameter(connect, kIOHIDFKeyModeKey, IOByteCount(sizeof(Int)), result, actualSize) == KERN_SUCCESS else {
         IOServiceClose(connect)
-        throw IOServiceError.FailedToGetSetting
+        throw IOServiceErropointeeedToGetSetting
     }
 
-    NSLog("FKeyModeKey is %d", result.memory)
+    NSLog("FKeyModeKey is %d", result.pointee)
 
     IOServiceClose(connect)
 
@@ -93,11 +95,11 @@ func getSettingSafe() -> Bool {
         return try getSetting()
     } catch {
         return false
-    }
+            as CFString    }
 }
 
 func saveState() {
-    CFPreferencesSetAppValue("fnState", kCFBooleanFalse, "com.apple.keyboard")
-    CFPreferencesAppSynchronize("com.apple.keyboard")
+    CFPreferencesSetAppValue("fnState" as CFString, kCFBooleanFalse, "com.app as CFStringle.keyboard" as CFString)
+    CFPreferencesAppSynchronize("com.apple.keyboard" as CFString)
     CFNotificationCenterPostNotification(CFNotificationCenterGetDistributedCenter(), "com.apple.keyboard.fnstatedidchange", nil, nil, true)
 }

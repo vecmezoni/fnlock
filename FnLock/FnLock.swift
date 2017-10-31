@@ -18,7 +18,7 @@ class FnLock: NSObject {
     var state = getSettingSafe()
     var keyboard: IOHIDDevice?
     var led: IOHIDElement?
-    var onStateChange: (Bool -> ())? = nil
+    var onStateChange: ((Bool) -> ())? = nil
 
     override init() {
         super.init()
@@ -27,7 +27,7 @@ class FnLock: NSObject {
     }
 
     class func setupManager() throws -> IOHIDManager {
-        let manager = IOHIDManagerCreate(kCFAllocatorDefault, kIOHIDManagerOptionNone.rawValue).takeRetainedValue()
+        let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOHIDManagerOptions.kIOHIDManagerOptionNone.rawValue).takeRetainedValue()
 
         guard IOHIDManagerOpen(manager, kIOHIDManagerOptionNone.rawValue) == kIOReturnSuccess else {
             throw IOHIDError.FailedToOpenManager
@@ -41,7 +41,7 @@ class FnLock: NSObject {
 
         let matchingDevices = IOHIDManagerCopyDevices(manager).takeRetainedValue() as NSSet
 
-        guard let object = matchingDevices.anyObject() where object is IOHIDDevice else {
+        guard let object = matchingDevices.anyObject(), object is IOHIDDevice else {
             throw IOHIDError.FailedToGetKeyboard
         }
 
