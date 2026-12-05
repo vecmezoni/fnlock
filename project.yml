@@ -1,0 +1,67 @@
+name: FnLock
+options:
+  bundleIdPrefix: com.vecmezoni
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    MARKETING_VERSION: "0.0.1"
+    CURRENT_PROJECT_VERSION: "0.0.1"
+
+packages:
+  AppUpdater:
+    url: https://github.com/mxcl/AppUpdater.git
+    from: 4.1.0
+
+targets:
+  FnLock:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/FnLock
+      - path: assets/Assets.xcassets
+    dependencies:
+      - package: AppUpdater
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: FnLock
+        CFBundleName: FnLock
+        CFBundleIconFile: AppIcon.icns
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSHumanReadableCopyright: Copyright © 2026 vecmezoni. MIT License.
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.utilities
+        NSHighResolutionCapable: true
+    settings:
+      base:
+        PRODUCT_NAME: FnLock
+        PRODUCT_BUNDLE_IDENTIFIER: com.vecmezoni.fnlock
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+      configs:
+        Debug:
+          ENABLE_TESTABILITY: YES
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "Developer ID Application"
+          OTHER_CODE_SIGN_FLAGS: "--timestamp"
+    scheme:
+      testTargets:
+        - FnLockTests
+
+  FnLockTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/FnLockTests
+    dependencies:
+      - target: FnLock
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES

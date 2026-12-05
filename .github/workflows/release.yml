@@ -1,0 +1,93 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["[0-9]*", "v*"]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+
+  release:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        uses: xavierLowmiller/xcodegen-action@1.2.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Import signing certificate
+        uses: apple-actions/import-codesign-certs@v7
+        with:
+          p12-file-base64: ${{ secrets.MACOS_CERT_P12 }}
+          p12-password: ${{ secrets.MACOS_CERT_PASSWORD }}
+
+      - name: Set release version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          [[ "${GITHUB_REF:-}" == refs/tags/* ]] || VERSION="0.0.1"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Archive & sign app
+        id: archive
+        uses: Apple-Actions/xcodebuild@v1
+        with:
+          project: FnLock.xcodeproj
+          scheme: FnLock
+          action: archive
+          configuration: Release
+          destination: generic/platform=macOS
+          archive-path: ${{ runner.temp }}/FnLock.xcarchive
+          build-number: ${{ env.VERSION }}
+          disable-automatic-package-resolution: false
+          build-settings: |
+            MARKETING_VERSION=${{ env.VERSION }}
+            DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }}
+
+      - name: Package & sign .dmg
+        run: |
+          STAGE="${{ runner.temp }}/dmg"
+          DMG="${{ runner.temp }}/FnLock-${{ env.VERSION }}.dmg"
+          mkdir -p "$STAGE"
+          ditto "${{ steps.archive.outputs.archive-path }}/Products/Applications/FnLock.app" "$STAGE/FnLock.app"
+          ln -s /Applications "$STAGE/Applications"
+          hdiutil create -volname "FnLock" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+          codesign --force --sign "Developer ID Application" --timestamp "$DMG"
+
+      - name: Notarize & staple .dmg
+        uses: Apple-Actions/notarize@v1
+        with:
+          path: ${{ runner.temp }}/FnLock-${{ env.VERSION }}.dmg
+          issuer-id: ${{ secrets.ASC_ISSUER_ID }}
+          api-key-id: ${{ secrets.ASC_KEY_ID }}
+          api-private-key: ${{ secrets.ASC_KEY_P8 }}
+          staple: true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FnLock-macOS
+          path: ${{ runner.temp }}/FnLock-${{ env.VERSION }}.dmg
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ runner.temp }}/FnLock-${{ env.VERSION }}.dmg
+          generate_release_notes: true

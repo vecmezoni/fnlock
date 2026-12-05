@@ -1,0 +1,108 @@
+{
+  "fill-specializations" : [
+    {
+      "value" : {
+        "linear-gradient" : [
+          "srgb:0.16078,0.16471,0.18039,1.0",
+          "srgb:0.07059,0.07451,0.08627,1.0"
+        ],
+        "orientation" : {
+          "start" : { "x" : 0.5, "y" : 0 },
+          "stop" : { "x" : 0.5, "y" : 1 }
+        }
+      }
+    },
+    {
+      "appearance" : "dark",
+      "value" : {
+        "linear-gradient" : [
+          "srgb:0.12549,0.12941,0.14118,1.0",
+          "srgb:0.05098,0.05490,0.06275,1.0"
+        ],
+        "orientation" : {
+          "start" : { "x" : 0.5, "y" : 0 },
+          "stop" : { "x" : 0.5, "y" : 1 }
+        }
+      }
+    }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:0.29804,0.94118,0.45490,1.0",
+              "srgb:0.16863,0.80000,0.32941,1.0"
+            ],
+            "orientation" : {
+              "start" : { "x" : 0.5, "y" : 0 },
+              "stop" : { "x" : 0.5, "y" : 1 }
+            }
+          },
+          "image-name" : "LedDot.svg",
+          "name" : "LedDot"
+        }
+      ],
+      "lighting" : "individual",
+      "shadow" : { "kind" : "layer-color", "opacity" : 0.72 },
+      "translucency" : { "enabled" : false, "value" : 0 }
+    },
+    {
+      "layers" : [
+        {
+          "fill" : {
+            "solid" : "srgb:0.96863,0.97255,0.98431,1.0"
+          },
+          "image-name" : "FnGlyph.svg",
+          "name" : "FnGlyph"
+        }
+      ],
+      "lighting" : "individual",
+      "shadow" : { "kind" : "neutral", "opacity" : 0.22 },
+      "translucency" : { "enabled" : false, "value" : 0 }
+    },
+    {
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "linear-gradient" : [
+                  "srgb:0.24314,0.24706,0.26667,1.0",
+                  "srgb:0.14118,0.14510,0.16078,1.0"
+                ],
+                "orientation" : {
+                  "start" : { "x" : 0.5, "y" : 0 },
+                  "stop" : { "x" : 0.5, "y" : 1 }
+                }
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "linear-gradient" : [
+                  "srgb:0.20000,0.20392,0.22353,1.0",
+                  "srgb:0.11373,0.11765,0.12941,1.0"
+                ],
+                "orientation" : {
+                  "start" : { "x" : 0.5, "y" : 0 },
+                  "stop" : { "x" : 0.5, "y" : 1 }
+                }
+              }
+            }
+          ],
+          "image-name" : "KeycapFace.svg",
+          "name" : "KeycapFace"
+        }
+      ],
+      "lighting" : "individual",
+      "shadow" : { "kind" : "neutral", "opacity" : 0.45 },
+      "translucency" : { "enabled" : false, "value" : 0 }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [ "watchOS" ],
+    "squares" : "shared"
+  }
+}
